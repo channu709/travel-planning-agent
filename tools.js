@@ -52,6 +52,22 @@ export const TOOL_DEFINITIONS = [
     },
   },
   {
+    name: "remove_stop",
+    description:
+      "Removes a place from the trip itinerary by its POI ID. " +
+      "Always call get_trip_details first to find the correct poiId and the day/slot it lives in.",
+    input_schema: {
+      type: "object",
+      properties: {
+        poiId: { type: "string", description: "The place ID to remove (from get_trip_details)." },
+        poiName: { type: "string", description: "Human-readable name, used in confirmation messages." },
+        dayIndex: { type: "number", description: "Zero-based index of the day the place is on." },
+        slot: { type: "string", description: "Time slot: MORNING, AFTERNOON, or EVENING." },
+      },
+      required: ["poiId", "poiName", "dayIndex", "slot"],
+    },
+  },
+  {
     name: "fit_booked_event",
     description:
       "Fits a pre-booked event (show, dinner reservation, tour) into the itinerary " +
@@ -164,6 +180,26 @@ export function buildToolExecutor({ tripId, apiBase, cookieHeader = "" }) {
           poiName,
           placedOnDate: payload.date || "a day in your trip",
           placedInSlot: payload.slot || "a slot",
+          tripModified: true,
+        };
+      }
+
+      // ── remove_stop ─────────────────────────────────────────────────────
+      case "remove_stop": {
+        const { poiId, poiName, dayIndex, slot } = input;
+        const res = await fetch(
+          `${apiBase}/api/trips/${tripId}/days/${dayIndex}/slots/${slot}/items/${poiId}`,
+          { method: "DELETE", headers }
+        );
+        if (!res.ok) {
+          const txt = await res.text();
+          return { error: `Could not remove "${poiName}" (HTTP ${res.status}): ${txt}` };
+        }
+        return {
+          success: true,
+          poiName,
+          removedFromDay: dayIndex,
+          removedFromSlot: slot,
           tripModified: true,
         };
       }
