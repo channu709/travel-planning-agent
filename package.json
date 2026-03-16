@@ -1,0 +1,15 @@
+{
+  "name": "travel-planning-agent",
+  "version": "1.0.0",
+  "description": "AI travel planning agent using Claude (Anthropic) with agentic tool-use loop",
+  "type": "module",
+  "main": "agent.js",
+  "scripts": {
+    "demo": "node demo.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.78.0"
+  },
+  "keywords": ["ai", "agent", "claude", "anthropic", "travel", "llm", "tool-use"],
+  "license": "MIT"
+}
